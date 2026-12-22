@@ -1,0 +1,97 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { estimateReadingMinutes, formatDate, getPublishedPosts, type BlogPost } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newer: index > 0 ? posts[index - 1] : null,
+      older: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+  newer: BlogPost | null;
+  older: BlogPost | null;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const readMin = estimateReadingMinutes(post.body);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article>
+    <header class="post-head">
+      <h1 class="post-title">{post.data.title}</h1>
+      <div class="post-meta-line">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {formatDate(post.data.pubDate)}
+        </time>
+        {post.data.updatedDate && <span>· updated {formatDate(post.data.updatedDate)}</span>}
+        <span>· {readMin} min read</span>
+      </div>
+      {
+        post.data.tags.length > 0 && (
+          <div class="tag-list">
+            {post.data.tags.map((tag) => (
+              <a class="post-tag" href={`/tags/${encodeURIComponent(tag)}/`}>
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      tocHeadings.length >= 4 && (
+        <details class="toc-box">
+          <summary>Contents ({tocHeadings.length})</summary>
+          <ul>
+            {tocHeadings.map((h) => (
+              <li class={`depth-${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+
+    <div class="post-content">
+      <Content />
+    </div>
+
+    <div class="post-footer">
+      <div class="h-line-primary"></div>
+      <nav class="post-nav" aria-label="Post navigation">
+        <div class="prev-item">
+          {
+            newer && (
+              <a class="sweep-link" href={`/blog/${newer.id}/`}>
+                ← {newer.data.title}
+              </a>
+            )
+          }
+        </div>
+        <div class="next-item">
+          {
+            older && (
+              <a class="sweep-link" href={`/blog/${older.id}/`}>
+                {older.data.title} →
+              </a>
+            )
+          }
+        </div>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>

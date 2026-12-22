@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getPublishedPosts } from '../utils/posts';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout>
+  <section class="profile">
+    <div class="profile-image">
+      <img src="/images/avatar.jpg" alt="featured artwork" />
+    </div>
+    <div class="profile-content">
+      <h1 class="profile-title" style="margin-bottom:1.5rem;">Nice to meet you</h1>
+      <div class="profile-links">
+        <div class="profile-link"><a href="/blog/">Archive ({posts.length})</a></div>
+        <div class="profile-link"><a href="/tags/">Tags</a></div>
+        <div class="profile-link"><a href="/about/">About</a></div>
+      </div>
+    </div>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="home-recent" aria-labelledby="recent-heading">
+        <div class="h-line-primary" />
+        <div class="section-bar">
+          <h2 id="recent-heading">Recent</h2>
+          <a class="sweep-link" href="/blog/">
+            All posts →
+          </a>
+        </div>
+
+        <div class="post-list">
+          {posts.map((post) => (
+            <div class="post-list-item">
+              <div class="post-title">
+                <a class="sweep-link" href={`/blog/${post.id}/`}>
+                  {post.data.title}
+                </a>
+              </div>
+              <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

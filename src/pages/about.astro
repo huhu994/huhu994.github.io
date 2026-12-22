@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GITHUB_URL } from '../consts';
+---
+
+<BaseLayout title="About" description="关于 Huhu994's Blog。">
+  <article>
+    <header class="post-head">
+      <h1 class="post-title">About</h1>
+    </header>
+    <div class="post-content">
+      <p>
+        这里是 <strong>huhu994</strong> 的个人公开博客，记录技术笔记、开源小工具和日常随笔。
+      </p>
+      <h2>Projects</h2>
+      <ul>
+        <li>
+          <a href="https://github.com/huhu994/agy-usage" target="_blank" rel="noopener noreferrer">
+            agy-usage
+          </a>
+          — Google Antigravity 本地历史 Token 用量看板（官方 MCP App 插件 + 终端 CLI）。
+        </li>
+      </ul>
+      <h2>Colophon</h2>
+      <p>
+        使用 <a href="https://astro.build/" target="_blank" rel="noopener noreferrer">Astro</a>
+        构建，沿用原博客喜爱的 Frame 极简画框视觉风格，通过 GitHub Actions 自动部署至 GitHub Pages。
+        你可以在 <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a> 找到我，或通过
+        <a href="/rss.xml">RSS</a> 订阅更新。
+      </p>
+    </div>
+  </article>
+</BaseLayout>

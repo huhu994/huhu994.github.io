@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPublishedPosts, type BlogPost } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const byTag = new Map<string, BlogPost[]>();
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
+      const list = byTag.get(tag) ?? [];
+      list.push(post);
+      byTag.set(tag, list);
+    }
+  }
+  return [...byTag.entries()].map(([tag, list]) => ({
+    params: { tag },
+    props: { tag, posts: list },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: BlogPost[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`包含标签 ${tag} 的文章列表。`}>
+  <div class="section-bar" style="margin-top:3rem;">
+    <h1 style="margin:0;font-size:1.6rem;">#{tag}</h1>
+    <a class="sweep-link" href="/tags/">← All tags</a>
+  </div>
+  <div class="h-line-primary"></div>
+
+  <div class="post-list" style="margin-top:1rem;">
+    {
+      posts.map((post) => (
+        <div class="post-list-item">
+          <div class="post-title">
+            <a class="sweep-link" href={`/blog/${post.id}/`}>
+              {post.data.title}
+            </a>
+          </div>
+          <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+            {formatDate(post.data.pubDate)}
+          </time>
+        </div>
+      ))
+    }
+  </div>
+</BaseLayout>

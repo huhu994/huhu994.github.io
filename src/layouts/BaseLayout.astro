@@ -1,0 +1,346 @@
+---
+import '../styles/global.css';
+import { GITHUB_URL, SITE_AUTHOR, SITE_BRAND, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { href: '/', label: 'Home', match: (p: string) => p === '/' },
+  { href: '/blog/', label: 'Archive', match: (p: string) => p.startsWith('/blog') },
+  { href: '/tags/', label: 'Tags', match: (p: string) => p.startsWith('/tags') },
+  { href: '/about/', label: 'About', match: (p: string) => p.startsWith('/about') },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch {}
+    </script>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+    />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE_AUTHOR} />
+  </head>
+  <body>
+    <div class="mask-border" aria-hidden="true"></div>
+
+    <div class="wrapper">
+      <header class="header">
+        <div class="flex-container">
+          <div class="header-inner">
+            <div class="site-brand-container">
+              <a href="/">{SITE_BRAND}</a>
+            </div>
+
+            <nav class="site-nav" aria-label="Primary">
+              <ul class="menu-list">
+                {
+                  navItems.map((item) => {
+                    const active = item.match(pathname);
+                    return (
+                      <li class:list={['menu-item', active && 'menu-item-active']}>
+                        <a href={item.href} aria-current={active ? 'page' : undefined}>
+                          {item.label}
+                        </a>
+                      </li>
+                    );
+                  })
+                }
+                <li class="menu-item">
+                  <button type="button" id="search-open-btn">Search</button>
+                </li>
+                <li class="menu-item menu-item-icon">
+                  <button
+                    type="button"
+                    class="theme-toggle"
+                    id="theme-toggle"
+                    title="切换浅色 / 深色模式"
+                  >
+                    <span class="icon-moon">
+                      <svg
+                        aria-hidden="true"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                      </svg>
+                      <span class="sr-only">切换到深色模式</span>
+                    </span>
+                    <span class="icon-sun">
+                      <svg
+                        aria-hidden="true"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                      </svg>
+                      <span class="sr-only">切换到浅色模式</span>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="flex-container">
+          <slot />
+        </div>
+      </main>
+
+      <footer class="footer">
+        <div class="flex-container">
+          <div class="footer-text">
+            <span>
+              © 2023–{new Date().getFullYear()} {SITE_AUTHOR} · Built with{' '}
+              <a class="sweep-link" href="https://astro.build/" target="_blank" rel="noopener noreferrer">
+                Astro
+              </a>{' '}
+              &amp; Frame style
+            </span>
+            <div class="footer-links">
+              <a class="sweep-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+              <a class="sweep-link" href="/rss.xml">RSS</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <dialog id="search-dialog" class="search-dialog" closedby="any" aria-label="站内搜索">
+      <div class="search-header">
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          placeholder="Search Anything..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="button" class="search-close" id="search-close-btn" aria-label="关闭搜索">
+          ESC
+        </button>
+      </div>
+      <div class="search-results" id="search-results">
+        <p class="search-status">输入关键词搜索文章标题、标签或正文…</p>
+      </div>
+    </dialog>
+
+    <script>
+      // 1. Two-state dark mode toggle (Modern Web Guidance)
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+      const themeBtn = document.getElementById('theme-toggle');
+      const KEY = 'color-scheme';
+
+      function systemScheme(): 'dark' | 'light' {
+        return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function readStored(): 'dark' | 'light' | null {
+        try {
+          const v = localStorage.getItem(KEY);
+          return v === 'dark' || v === 'light' ? v : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function applyScheme(value: 'dark' | 'light' | null) {
+        if (meta) meta.content = value ?? 'light dark';
+      }
+
+      themeBtn?.addEventListener('click', () => {
+        const current = readStored() ?? systemScheme();
+        const target = current === 'dark' ? 'light' : 'dark';
+        const next = target === systemScheme() ? null : target;
+        try {
+          if (next) localStorage.setItem(KEY, next);
+          else localStorage.removeItem(KEY);
+        } catch {}
+        applyScheme(next);
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === KEY) applyScheme(readStored());
+      });
+
+      // 2. Native <dialog> Frame search modal with light-dismiss fallback
+      interface SearchDoc {
+        title: string;
+        url: string;
+        date: string;
+        tags: string[];
+        text: string;
+      }
+
+      const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+      const openBtn = document.getElementById('search-open-btn');
+      const closeBtn = document.getElementById('search-close-btn');
+      const input = document.getElementById('search-input') as HTMLInputElement | null;
+      const resultsEl = document.getElementById('search-results');
+      let docsPromise: Promise<SearchDoc[]> | null = null;
+
+      function loadIndex(): Promise<SearchDoc[]> {
+        if (!docsPromise) {
+          docsPromise = fetch('/search.json')
+            .then((r) => (r.ok ? r.json() : []))
+            .catch(() => []);
+        }
+        return docsPromise;
+      }
+
+      function renderHighlighted(parent: HTMLElement, text: string, query: string) {
+        if (!query) {
+          parent.textContent = text;
+          return;
+        }
+        const lower = text.toLowerCase();
+        const q = query.toLowerCase();
+        let pos = 0;
+        while (pos < text.length) {
+          const idx = lower.indexOf(q, pos);
+          if (idx === -1) {
+            parent.append(document.createTextNode(text.slice(pos)));
+            break;
+          }
+          if (idx > pos) parent.append(document.createTextNode(text.slice(pos, idx)));
+          const mark = document.createElement('mark');
+          mark.textContent = text.slice(idx, idx + q.length);
+          parent.append(mark);
+          pos = idx + q.length;
+        }
+      }
+
+      async function runSearch(rawQuery: string) {
+        if (!resultsEl) return;
+        const q = rawQuery.trim();
+        const docs = await loadIndex();
+        resultsEl.replaceChildren();
+
+        if (!q) {
+          const p = document.createElement('p');
+          p.className = 'search-status';
+          p.textContent = `共索引 ${docs.length} 篇文章，输入关键词搜索…`;
+          resultsEl.append(p);
+          return;
+        }
+
+        const ql = q.toLowerCase();
+        const hits = docs.filter(
+          (d) =>
+            d.title.toLowerCase().includes(ql) ||
+            d.tags.some((t) => t.toLowerCase().includes(ql)) ||
+            d.text.toLowerCase().includes(ql)
+        );
+
+        const status = document.createElement('p');
+        status.className = 'search-status';
+        status.textContent = hits.length ? `${hits.length} results found` : 'no results found';
+        resultsEl.append(status);
+
+        for (const hit of hits) {
+          const item = document.createElement('div');
+          item.className = 'search-hit';
+
+          const a = document.createElement('a');
+          a.className = 'search-hit-title sweep-link';
+          a.href = hit.url;
+          renderHighlighted(a, hit.title, q);
+          item.append(a);
+
+          const bodyLower = hit.text.toLowerCase();
+          const idx = bodyLower.indexOf(ql);
+          const start = Math.max(0, idx - 35);
+          const snippet =
+            (start > 0 ? '…' : '') +
+            hit.text.slice(start, start + 140) +
+            (start + 140 < hit.text.length ? '…' : '');
+          const p = document.createElement('p');
+          p.className = 'search-hit-excerpt';
+          renderHighlighted(p, snippet, q);
+          item.append(p);
+
+          resultsEl.append(item);
+        }
+      }
+
+      function openSearch() {
+        if (!dialog) return;
+        dialog.showModal();
+        loadIndex().then(() => runSearch(input?.value ?? ''));
+        input?.focus();
+      }
+
+      openBtn?.addEventListener('click', openSearch);
+      closeBtn?.addEventListener('click', () => dialog?.close());
+      input?.addEventListener('input', () => runSearch(input.value));
+
+      // Light-dismiss fallback for browsers without <dialog closedby> (Safari)
+      if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
+        dialog.addEventListener('click', (event) => {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const inside =
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width;
+          if (!inside) dialog.close();
+        });
+      }
+
+      // Keyboard shortcut: "/" opens search when not typing in an input
+      window.addEventListener('keydown', (e) => {
+        if (
+          e.key === '/' &&
+          !dialog?.open &&
+          !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+        ) {
+          e.preventDefault();
+          openSearch();
+        }
+      });
+    </script>
+  </body>
+</html>

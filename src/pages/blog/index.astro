@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPublishedPosts, type BlogPost } from '../../utils/posts';
+
+const posts = await getPublishedPosts();
+const byYear = new Map<number, BlogPost[]>();
+for (const post of posts) {
+  const y = post.data.pubDate.getFullYear();
+  const list = byYear.get(y) ?? [];
+  list.push(post);
+  byYear.set(y, list);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+---
+
+<BaseLayout title="Archive" description="按年份整理的全部博客文章。">
+  {
+    years.length === 0 ? (
+      <section style="margin-top:3rem;">
+        <h1 class="year-title" style="color:var(--ink);margin-top:0;">Archive</h1>
+        <p style="color:var(--ink-2);">还没有文章，即将更新。</p>
+      </section>
+    ) : (
+      <div class="post-list">
+        {years.map((year) => (
+          <section aria-labelledby={`year-${year}`}>
+            <h1 class="year-title" id={`year-${year}`}>
+              {year}
+            </h1>
+            {(byYear.get(year) ?? []).map((post) => (
+              <div class="post-list-item">
+                <div class="post-title">
+                  <a class="sweep-link" href={`/blog/${post.id}/`}>
+                    {post.data.title}
+                  </a>
+                </div>
+                <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    )
+  }
+</BaseLayout>
